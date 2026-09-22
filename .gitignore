@@ -4,3 +4,20 @@ composer.phar
 # Commit your application's lock file https://getcomposer.org/doc/01-basic-usage.md#commit-your-composer-lock-file-to-version-control
 # You may choose to ignore a library lock file http://getcomposer.org/doc/02-libraries.md#lock-file
 # composer.lock
+
+# ---- Node / TypeScript (added with the postcard archiver, 2026-09-22) ----
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Secrets. This repo is PUBLIC and the archiver reads BIRDBUDDY_WEBHOOK_SECRET
+# from the environment -- an .env file here would be world-readable.
+.env
+.env.*
+!.env.example
+
+# Python venvs (the local Home Assistant work carries a 750M one)
+.venv*/
+
+# OS
+.DS_Store
