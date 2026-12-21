@@ -1,0 +1,42 @@
+# Home Assistant package for forwarding ha-birdbuddy postcards to this app.
+#
+# Prerequisites:
+# - Install and configure https://github.com/jhansche/ha-birdbuddy in Home Assistant.
+# - Set `birdbuddy_archive_url` and `birdbuddy_webhook_secret` in secrets.yaml.
+# - Configure this Next.js app with matching BIRDBUDDY_ARCHIVE_DIR and
+#   BIRDBUDDY_WEBHOOK_SECRET environment variables.
+#
+# secrets.yaml example:
+# birdbuddy_archive_url: "https://your-app.example.com/api/birdbuddy/postcard"
+# birdbuddy_webhook_secret: "replace-with-a-long-random-token"
+
+rest_command:
+  archive_birdbuddy_postcard:
+    url: !secret birdbuddy_archive_url
+    method: POST
+    content_type: "application/json"
+    headers:
+      x-birdbuddy-secret: !secret birdbuddy_webhook_secret
+    payload: "{{ payload }}"
+
+automation:
+  - alias: Archive Bird Buddy postcards
+    id: archive_birdbuddy_postcards
+    mode: queued
+    max: 10
+    trigger:
+      - platform: event
+        event_type: birdbuddy_new_postcard_sighting
+    action:
+      # Collect/open the postcard in Bird Buddy first so the media is retained in
+      # the Bird Buddy collection, then immediately forward the event payload while
+      # ha-birdbuddy media URLs are still fresh enough for this app to download.
+      - action: birdbuddy.collect_postcard
+        data:
+          strategy: mystery
+          share_media: false
+          postcard: "{{ trigger.event.data.postcard }}"
+          sighting: "{{ trigger.event.data.sighting }}"
+      - action: rest_command.archive_birdbuddy_postcard
+        data:
+          payload: "{{ trigger.event.data | to_json }}"

@@ -1,6 +1,6 @@
 # Bird Buddy postcard archiver
 
-This app exposes a webhook that can receive `ha-birdbuddy` postcard events, download every postcard media item immediately, and write a local visit manifest that is ready for later pose classification and individual visitor re-identification.
+This app integrates with Home Assistant / `ha-birdbuddy` through a webhook: Home Assistant remains responsible for running the `ha-birdbuddy` custom integration and forwarding `birdbuddy_new_postcard_sighting` events, while this app receives those forwarded events, downloads every postcard media item immediately, and writes a local visit manifest that is ready for later pose classification and individual visitor re-identification. It is not itself a Home Assistant custom component.
 
 ## Endpoint
 
@@ -34,9 +34,9 @@ $BIRDBUDDY_ARCHIVE_DIR/
 
 `manifest.json` records the arrival time, feeder, species, downloaded media checksums, first-pass pose bucket, and the current `seen_before` / `new_candidate` visitor decision.
 
-## Home Assistant automation sketch
+## Home Assistant integration
 
-Configure `ha-birdbuddy` to emit `birdbuddy_new_postcard_sighting`, then forward the event data to this endpoint after collecting the postcard.
+Configure `ha-birdbuddy` to emit `birdbuddy_new_postcard_sighting`, then forward the event data to this endpoint after collecting the postcard. A copy/paste package is available at [`docs/birdbuddy/home-assistant-package.yaml`](./home-assistant-package.yaml).
 
 ```yaml
 alias: Archive Bird Buddy postcards
